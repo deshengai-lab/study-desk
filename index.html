@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>我的学习台 · Study Desk</title>
+<style>
+  :root {
+    --primary: #4f46e5;
+    --primary-dark: #4338ca;
+    --primary-light: #eef2ff;
+    --bg: linear-gradient(135deg, #f5f7fb 0%, #e8eefb 100%);
+    --bg-image: none;
+    --bg-overlay: rgba(245,247,251,.55);
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --danger: #ef4444;
+    --shadow: 0 10px 30px rgba(79, 70, 229, .10);
+    --input-bg: #ffffff;
+    --danger-bg: #fee2e2;
+    --danger-bg-hover: #fecaca;
+    --primary-hover: #e0e7ff;
+    --border-strong: #c7d2fe;
+    --soft-hover: #f9fafb;
+    --note-text: #374151;
+    --toast-bg: #111827;
+    --task-badge-bg: #ecfdf5; --task-badge-text: #047857;
+    --lend-badge-bg: #fff7ed; --lend-badge-text: #c2410c;
+    --owe-badge-bg: #fef2f2; --owe-badge-text: #b91c1c;
+    --overdue-bg: #fff1f2; --overdue-border: #ef4444;
+    --overdue-badge-bg: #fee2e2; --overdue-badge-text: #b91c1c;
+  }
+  body[data-theme="dark"] {
+    --primary: #818cf8;
+    --primary-dark: #a5b4fc;
+    --primary-light: #312e81;
+    --bg: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+    --bg-overlay: rgba(15,23,42,.6);
+    --card: #1e293b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --line: #334155;
+    --danger: #f87171;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    --input-bg: #0f172a;
+    --danger-bg: #7f1d1d;
+    --danger-bg-hover: #991b1b;
+    --primary-hover: #3730a3;
+    --border-strong: #6366f1;
+    --soft-hover: #334155;
+    --note-text: #cbd5e1;
+    --toast-bg: #0f172a;
+    --task-badge-bg: #064e3b; --task-badge-text: #6ee7b7;
+    --lend-badge-bg: #7c2d12; --lend-badge-text: #fdba74;
+    --owe-badge-bg: #7f1d1d; --owe-badge-text: #fca5a5;
+    --overdue-bg: #3f1d1d; --overdue-border: #f87171;
+    --overdue-badge-bg: #7f1d1d; --overdue-badge-text: #fca5a5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    display: flex;
+    justify-content: center;
+  }
+  body.custom-bg {
+    background-image: linear-gradient(var(--bg-overlay), var(--bg-overlay)), var(--bg-image);
+    background-size: cover, cover;
+    background-position: center, center;
+    background-attachment: fixed, fixed;
+    background-repeat: no-repeat, no-repeat;
+  }
+  .app {
+    width: 100%;
+    max-width: 880px;
+    padding: 20px 20px 60px;
+    display: flex;
+    flex-direction: column;
+  }
+  .hidden { display: none !important; }
+
+  /* ---------- 顶部设置区 ---------- */
+  #globalControls { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 14px; }
+  .ctrl-btn {
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+    border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+  }
+  .ctrl-btn:hover { border-color: var(--border-strong); }
+
+  /* ---------- 通用 ---------- */
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--line);
+  }
+  h1, h2, h3 { margin: 0; }
+  .subtitle { color: var(--muted); font-size: 14px; margin-top: 8px; line-height: 1.6; }
+  button { font-family: inherit; cursor: pointer; }
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 22px;
+    font-size: 15px;
+    font-weight: 600;
+    transition: transform .15s, background .15s, box-shadow .15s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 16px rgba(79,70,229,.28); }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-ghost { background: var(--primary-light); color: var(--primary); }
+  .btn-ghost:hover { background: var(--primary-hover); }
+  .btn-danger { background: var(--danger-bg); color: var(--danger); }
+  .btn-danger:hover { background: var(--danger-bg-hover); }
+  .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 9px; }
+  input[type="text"], input[type="url"], textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    background: var(--input-bg);
+    color: var(--text);
+    transition: border .15s, box-shadow .15s;
+  }
+  input:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,.12); }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 6px 2px; }
+  .field { margin-bottom: 14px; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: -6px; line-height: 1.6; }
+
+  /* 图标显示 */
+  .subject-icon { font-size: 30px; line-height: 1; }
+  img.subject-icon { width: 34px; height: 34px; border-radius: 9px; object-fit: cover; display: block; }
+  .detail-icon { font-size: 25px; line-height: 1; }
+  img.detail-icon { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; display: block; }
+  .link-icon { font-size: 19px; line-height: 1; }
+  img.link-icon { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; display: block; }
+  .link-head { display: flex; align-items: center; gap: 8px; }
+
+  /* ---------- 首次引导 ---------- */
+  #onboarding { padding: 40px 34px; margin-top: 20px; }
+  .onboard-icon { font-size: 46px; margin-bottom: 12px; }
+  #onboarding h1 { font-size: 26px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--primary-light); color: var(--primary);
+    padding: 7px 12px; border-radius: 999px; font-size: 14px; font-weight: 600;
+  }
+  .chip .x { cursor: pointer; font-weight: 700; opacity: .7; }
+  .chip .x:hover { opacity: 1; }
+
+  /* ---------- 主页 ---------- */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .topbar h1 { font-size: 26px; }
+  .brand-badge {
+    font-size: 12px; font-weight: 700; letter-spacing: .5px;
+    color: var(--primary); background: var(--primary-light);
+    padding: 6px 12px; border-radius: 999px;
+  }
+  .subject-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 16px;
+    margin: 28px 0 36px;
+  }
+  .subject-card {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 24px 18px;
+    text-align: left;
+    box-shadow: var(--shadow);
+    transition: transform .18s, box-shadow .18s, border .18s;
+    min-height: 130px;
+    cursor: pointer;
+    outline: none;
+  }
+  .subject-card:hover, .subject-card:focus-visible {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 34px rgba(79,70,229,.18);
+    border-color: var(--border-strong);
+  }
+  .subject-card .name { display: block; font-size: 18px; font-weight: 700; margin-top: 10px; word-break: break-word; }
+  .subject-card .count { display: block; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .subject-card .mini {
+    position: absolute; top: 10px;
+    width: 28px; height: 28px; border: none; border-radius: 50%;
+    font-size: 14px; line-height: 28px; text-align: center; padding: 0;
+  }
+  .subject-card .icon-edit { left: 10px; background: var(--primary-light); color: var(--primary); }
+  .subject-card .icon-edit:hover { background: var(--primary-hover); }
+  .subject-card .del { right: 10px; background: var(--danger-bg); color: var(--danger); font-size: 18px; }
+  .subject-card .del:hover { background: var(--danger-bg-hover); }
+  .bottom-bar { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .add-row { display: flex; gap: 10px; margin: 0 0 28px; }
+  .add-row input { flex: 1; min-width: 0; }
+  .add-row .btn { flex-shrink: 0; white-space: nowrap; }
+
+  /* ---------- 科目详情页 ---------- */
+  .detail-head { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; flex-wrap: wrap; }
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 10px 16px;
+    font-size: 14px; font-weight: 600; color: var(--text);
+    box-shadow: 0 3px 10px rgba(0,0,0,.04);
+  }
+  .back-btn:hover { background: var(--soft-hover); }
+  .detail-title { font-size: 24px; display: flex; align-items: center; gap: 10px; }
+  .manage-panel { padding: 22px; margin-bottom: 20px; }
+  .manage-panel h3 { font-size: 16px; margin-bottom: 16px; }
+  .icon-field-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .icon-field-preview {
+    width: 46px; height: 46px; border-radius: 12px; background: var(--primary-light);
+    display: flex; align-items: center; justify-content: center; font-size: 24px; overflow: hidden; flex-shrink: 0;
+  }
+  .icon-field-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .link-list { display: flex; flex-direction: column; gap: 12px; }
+  .link-item {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 18px; display: flex; align-items: flex-start; gap: 14px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.03);
+  }
+  .link-main { flex: 1; min-width: 0; }
+  .link-title { font-size: 16px; font-weight: 700; color: var(--primary); text-decoration: none; word-break: break-word; }
+  .link-title:hover { text-decoration: underline; }
+  .link-url { font-size: 13px; color: var(--muted); margin-top: 6px; word-break: break-all; line-height: 1.5; }
+  .link-note { font-size: 13px; color: var(--note-text); margin-top: 8px; line-height: 1.5; }
+  .link-actions { display: flex; gap: 8px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+  .empty {
+    text-align: center; color: var(--muted); padding: 48px 20px;
+    background: var(--card); border: 1px dashed var(--line); border-radius: 16px;
+  }
+  .empty .e-icon { font-size: 40px; margin-bottom: 10px; }
+
+  /* ---------- 备忘录 ---------- */
+  .memo-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  .memo-type-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .memo-type-tabs button {
+    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    border-radius: 999px; padding: 8px 15px; font-size: 14px; font-weight: 600;
+  }
+  .memo-type-tabs button:hover { border-color: var(--border-strong); }
+  .memo-type-tabs button.selected { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .memo-panel { padding: 22px; margin-bottom: 20px; }
+  .memo-panel h3 { font-size: 16px; margin-bottom: 16px; }
+  input[type="date"] {
+    width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px;
+    font-size: 15px; font-family: inherit; outline: none; background: var(--input-bg); color: var(--text);
+  }
+  input[type="date"]:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,.12); }
+  .memo-list { display: flex; flex-direction: column; gap: 12px; }
+  .memo-item {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 18px; box-shadow: 0 4px 14px rgba(0,0,0,.03);
+  }
+  .memo-item.done { opacity: .62; }
+  .memo-item.done .memo-content { text-decoration: line-through; }
+  .memo-item.overdue { border-color: var(--overdue-border); background: var(--overdue-bg); }
+  .memo-top { display: flex; align-items: flex-start; gap: 12px; }
+  .memo-mark {
+    width: 24px; height: 24px; flex-shrink: 0; border-radius: 7px;
+    border: 2px solid var(--primary); background: var(--input-bg); color: #fff;
+    font-size: 15px; line-height: 20px; text-align: center; padding: 0;
+  }
+  .memo-mark.checked { background: var(--primary); }
+  .memo-mark.record { border-color: var(--line); cursor: default; }
+  .memo-main { flex: 1; min-width: 0; }
+  .memo-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; font-weight: 700; }
+  .memo-badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: var(--primary-light); color: var(--primary); }
+  .memo-badge.task { background: var(--task-badge-bg); color: var(--task-badge-text); }
+  .memo-badge.lend { background: var(--lend-badge-bg); color: var(--lend-badge-text); }
+  .memo-badge.owe { background: var(--owe-badge-bg); color: var(--owe-badge-text); }
+  .overdue-badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: var(--overdue-badge-bg); color: var(--overdue-badge-text); font-weight: 700; }
+  .memo-content { margin-top: 9px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+  .memo-meta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 9px; font-size: 12px; color: var(--muted); }
+  .memo-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+  /* ---------- 弹窗 ---------- */
+  .mask {
+    position: fixed; inset: 0; background: rgba(17,24,39,.48);
+    display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 1000;
+  }
+  .modal {
+    background: var(--card); border-radius: 18px; padding: 24px;
+    width: 100%; max-width: 430px; max-height: 90vh; overflow: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  }
+  .modal h3 { font-size: 18px; }
+  .modal .modal-text { color: var(--muted); font-size: 14px; line-height: 1.7; margin: 12px 0 0; word-break: break-word; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+  .icon-preview {
+    width: 68px; height: 68px; border-radius: 16px; background: var(--primary-light);
+    display: flex; align-items: center; justify-content: center; font-size: 36px;
+    margin: 16px auto 0; overflow: hidden;
+  }
+  .icon-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .bg-preview {
+    width: 100%; height: 150px; border-radius: 14px; margin-top: 16px;
+    border: 1px dashed var(--line); background: var(--input-bg);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 13px; text-align: center; padding: 12px;
+    background-size: cover; background-position: center; overflow: hidden;
+  }
+  .bg-preview.has-image { border-style: solid; color: transparent; }
+  .data-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .data-block h4 { font-size: 14px; margin: 0 0 4px; }
+  .data-block .modal-text { margin: 0 0 12px; }
+  .data-file-name { font-size: 12px; color: var(--muted); margin-top: 8px; word-break: break-all; }
+  .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 16px; }
+  .emoji-grid button {
+    border: 1px solid var(--line); background: var(--card); border-radius: 10px;
+    font-size: 20px; padding: 7px 0; line-height: 1;
+  }
+  .emoji-grid button:hover { background: var(--soft-hover); }
+  .emoji-grid button.selected { border-color: var(--primary); background: var(--primary-light); }
+  .upload-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .upload-label { position: relative; overflow: hidden; display: inline-block; }
+  .upload-label input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+
+  /* ---------- 提示 ---------- */
+  #toast {
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--toast-bg); color: #fff; padding: 11px 20px; border-radius: 10px;
+    font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+    z-index: 1200; box-shadow: 0 8px 24px rgba(0,0,0,.2);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 520px) {
+    .app { padding: 16px 14px 50px; }
+    #onboarding { padding: 28px 20px; }
+    .topbar h1, .detail-title { font-size: 21px; }
+    .link-item { flex-direction: column; }
+    .link-actions { justify-content: flex-start; }
+    .emoji-grid { grid-template-columns: repeat(6, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ---------- 顶部：主题 / 语言切换 ---------- -->
+  <div id="globalControls">
+    <button id="dataBtn" class="ctrl-btn" type="button" data-i18n="dataButton"></button>
+    <button id="bgBtn" class="ctrl-btn" type="button" data-i18n="bgButton"></button>
+    <button id="themeBtn" class="ctrl-btn" type="button"></button>
+    <button id="langBtn" class="ctrl-btn" type="button"></button>
+  </div>
+
+  <!-- ============ 首次引导：输入科目 ============ -->
+  <section id="onboarding" class="card">
+    <div class="onboard-icon">🎓</div>
+    <h1 data-i18n="welcome"></h1>
+    <p class="subtitle" data-i18n="welcomeDesc"></p>
+    <div class="field" style="margin-top:24px;">
+      <label for="subjectInput" data-i18n="subjectName"></label>
+      <input type="text" id="subjectInput" data-i18n-ph="subjectPh" autocomplete="off" />
+      <p class="hint" data-i18n="subjectHint"></p>
+    </div>
+    <div id="pendingChips" class="chips"></div>
+    <button id="finishSetup" class="btn btn-primary" data-i18n="finishSetup"></button>
+  </section>
+
+  <!-- ============ 主页：科目选择 / 管理 ============ -->
+  <section id="home" class="hidden">
+    <div class="topbar">
+      <div>
+        <h1 data-i18n="myDesk"></h1>
+        <p class="subtitle" data-i18n="homeDesc"></p>
+      </div>
+      <span class="brand-badge">STUDY DESK</span>
+    </div>
+
+    <div id="addRow" class="add-row hidden">
+      <input type="text" id="newSubjectInput" data-i18n-ph="newSubjectPh" />
+      <button id="addSubjectBtn" class="btn btn-primary btn-sm" data-i18n="add"></button>
+      <button id="doneEditBtn" class="btn btn-ghost btn-sm" data-i18n="done"></button>
+    </div>
+
+    <div id="subjectGrid" class="subject-grid"></div>
+
+    <div class="bottom-bar">
+      <button id="editBtn" class="btn btn-ghost"></button>
+      <button id="memoBtn" class="btn btn-ghost"></button>
+    </div>
+  </section>
+
+  <!-- ============ 详情页：某科目的网站管理 ============ -->
+  <section id="detail" class="hidden">
+    <div class="detail-head">
+      <button id="backBtn" class="back-btn" data-i18n="back"></button>
+    </div>
+    <div class="detail-head" style="margin-bottom:26px;">
+      <h2 id="detailTitle" class="detail-title"></h2>
+      <button id="subjectIconBtn" class="btn btn-ghost btn-sm" data-i18n="changeIcon"></button>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px;">
+      <p class="subtitle" style="margin-top:0;" data-i18n="detailDesc"></p>
+      <button id="manageBtn" class="btn btn-primary btn-sm"></button>
+    </div>
+
+    <div id="managePanel" class="manage-panel card hidden">
+      <h3 id="managePanelTitle"></h3>
+      <div class="field">
+        <label for="linkTitle" data-i18n="name"></label>
+        <input type="text" id="linkTitle" data-i18n-ph="namePh" />
+      </div>
+      <div class="field">
+        <label for="linkUrl" data-i18n="url"></label>
+        <input type="url" id="linkUrl" placeholder="https://www.example.com" />
+      </div>
+      <div class="field">
+        <label for="linkNote" data-i18n="note"></label>
+        <input type="text" id="linkNote" data-i18n-ph="notePh" />
+      </div>
+      <div class="field">
+        <label data-i18n="iconField"></label>
+        <div class="icon-field-row">
+          <div id="linkIconPreview" class="icon-field-preview"></div>
+          <button type="button" id="pickLinkIconBtn" class="btn btn-ghost btn-sm" data-i18n="pickIcon"></button>
+          <button type="button" id="clearLinkIconBtn" class="btn btn-ghost btn-sm" data-i18n="clear"></button>
+        </div>
+      </div>
+      <button id="saveLinkBtn" class="btn btn-primary btn-sm"></button>
+      <button id="cancelManageBtn" class="btn btn-ghost btn-sm" data-i18n="finishManage"></button>
+    </div>
+
+    <div id="linkList" class="link-list"></div>
+  </section>
+
+  <!-- ============ 备忘录 ============ -->
+  <section id="memo" class="hidden">
+    <div class="detail-head">
+      <button id="memoBackBtn" class="back-btn" data-i18n="back"></button>
+    </div>
+
+    <div class="memo-head">
+      <div>
+        <h2 class="detail-title" data-i18n="memoTitle"></h2>
+        <p class="subtitle" style="margin-top:6px;" data-i18n="memoDesc"></p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button id="memoAddBtn" class="btn btn-primary btn-sm" data-i18n="addMemo"></button>
+        <button id="memoManageBtn" class="btn btn-ghost btn-sm"></button>
+      </div>
+    </div>
+
+    <div id="memoTypeTabs" class="memo-type-tabs"></div>
+
+    <div id="memoPanel" class="memo-panel card hidden">
+      <h3 id="memoPanelTitle"></h3>
+      <div class="field">
+        <label id="memoDateLabel" for="memoDate"></label>
+        <input type="date" id="memoDate" />
+      </div>
+      <div class="field hidden" id="memoNameField">
+        <label id="memoNameLabel" for="memoName"></label>
+        <input type="text" id="memoName" data-i18n-ph="required" />
+      </div>
+      <div class="field hidden" id="memoGradeField">
+        <label for="memoGrade" data-i18n="grade"></label>
+        <input type="text" id="memoGrade" data-i18n-ph="gradePh" />
+      </div>
+      <div class="field">
+        <label id="memoContentLabel" for="memoContent"></label>
+        <textarea id="memoContent" rows="3" data-i18n-ph="contentPh"></textarea>
+      </div>
+      <button id="saveMemoBtn" class="btn btn-primary btn-sm"></button>
+      <button id="cancelMemoBtn" class="btn btn-ghost btn-sm" data-i18n="cancel"></button>
+    </div>
+
+    <div id="memoList" class="memo-list"></div>
+  </section>
+
+</div>
+
+<!-- 删除确认弹窗 -->
+<div id="confirmMask" class="mask hidden">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="confirmTitle" data-i18n="confirmTitle"></h3>
+    <p id="confirmText" class="modal-text"></p>
+    <div class="modal-actions">
+      <button id="confirmCancel" class="btn btn-ghost btn-sm" data-i18n="cancel"></button>
+      <button id="confirmOk" class="btn btn-danger btn-sm"></button>
+    </div>
+  </div>
+</div>
+
+<!-- 图标选择弹窗 -->
+<div id="iconMask" class="mask hidden">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="iconModalTitle" data-i18n="iconModalTitle"></h3>
+    <div id="iconPreview" class="icon-preview"></div>
+    <p class="hint" style="margin:12px 0 0;" data-i18n="iconHint"></p>
+    <div id="emojiGrid" class="emoji-grid"></div>
+    <div class="upload-row">
+      <label class="btn btn-ghost btn-sm upload-label"><span data-i18n="uploadImage"></span><input type="file" id="iconUpload" accept="image/*" /></label>
+      <button type="button" id="iconResetBtn" class="btn btn-ghost btn-sm" data-i18n="resetDefault"></button>
+    </div>
+    <div class="modal-actions">
+      <button id="iconCancel" class="btn btn-ghost btn-sm" data-i18n="cancel"></button>
+      <button id="iconSave" class="btn btn-primary btn-sm" data-i18n="saveIcon"></button>
+    </div>
+  </div>
+</div>
+
+<!-- 数据备份与恢复弹窗 -->
+<div id="dataMask" class="mask hidden">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="dataModalTitle" data-i18n="dataModalTitle"></h3>
+    <p class="modal-text" data-i18n="dataHint"></p>
+    <div class="data-block">
+      <h4 data-i18n="dataExportTitle"></h4>
+      <p class="modal-text" data-i18n="dataExportDesc"></p>
+      <button type="button" id="dataExportBtn" class="btn btn-primary btn-sm" data-i18n="dataExportBtn"></button>
+    </div>
+    <div class="data-block">
+      <h4 data-i18n="dataImportTitle"></h4>
+      <p class="modal-text" data-i18n="dataImportDesc"></p>
+      <label class="btn btn-ghost btn-sm upload-label"><span data-i18n="dataImportBtn"></span><input type="file" id="dataImportFile" accept=".json,application/json" /></label>
+      <div id="dataImportName" class="data-file-name"></div>
+    </div>
+    <div class="modal-actions">
+      <button id="dataClose" class="btn btn-ghost btn-sm" data-i18n="dataClose"></button>
+    </div>
+  </div>
+</div>
+
+<!-- 桌面背景设置弹窗 -->
+<div id="bgMask" class="mask hidden">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="bgModalTitle" data-i18n="bgModalTitle"></h3>
+    <p class="modal-text" data-i18n="bgHint"></p>
+    <div id="bgPreview" class="bg-preview"></div>
+    <div class="upload-row">
+      <label class="btn btn-primary btn-sm upload-label"><span data-i18n="bgUpload"></span><input type="file" id="bgUpload" accept="image/*" /></label>
+      <button type="button" id="bgClearBtn" class="btn btn-ghost btn-sm" data-i18n="bgClear"></button>
+    </div>
+    <div class="modal-actions">
+      <button id="bgClose" class="btn btn-ghost btn-sm" data-i18n="bgClose"></button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- 本地存储 ----------
+  var KEY_SUBJECTS = 'studyDesk.subjects.v1';
+  var KEY_LINKS    = 'studyDesk.links.v1';
+  var KEY_ICONS    = 'studyDesk.icons.v1';
+  var KEY_MEMOS    = 'studyDesk.memos.v1';
+  var KEY_THEME    = 'studyDesk.theme.v1';
+  var KEY_LANG     = 'studyDesk.lang.v1';
+  var KEY_BG       = 'studyDesk.bg.v1';
+
+  // ---------- 多语言字典 ----------
+  var I18N = {
+    zh: {
+      appTitle: '我的学习台 · Study Desk',
+      welcome: '欢迎来到我的学习台',
+      welcomeDesc: '第一次使用，先告诉我你这学期学习哪些科目吧。设置完成后以后不会再问啦。',
+      subjectName: '输入科目名称',
+      subjectPh: '例如：Mathematics, Physics, Economics',
+      subjectHint: '按回车添加；也可用逗号 / 顿号一次输入多个科目',
+      finishSetup: '完成设置，开始使用 →',
+      myDesk: '我的学习台 📚',
+      homeDesc: '点击科目，管理该科目的学习网站与资料。',
+      newSubjectPh: '输入新科目名称，例如：Statistics',
+      add: '添加', done: '完成',
+      editSubjects: '✏️ 修改科目（添加 / 删除 / 改图标）',
+      exitEdit: '退出修改模式',
+      notebook: '📝 备忘录',
+      back: '← 返回',
+      changeIcon: '🖼️ 修改科目图标',
+      detailDesc: '收藏对你有用的学习网站与资料链接。',
+      manageSites: '⚙️ 管理网站', doneManageSites: '✅ 完成管理',
+      addSite: '添加学习网站', editSite: '修改学习网站',
+      name: '名称', namePh: '例如：Khan Academy',
+      url: '网址', note: '备注（可选）', notePh: '例如：微积分课程很实用',
+      iconField: '图标（可选，可选系统图标或上传图片）',
+      pickIcon: '选择 / 上传图标', clear: '清除',
+      saveSite: '保存网站', saveChanges: '保存修改', finishManage: '完成管理',
+      noSubjects: '还没有科目，点击下方按钮添加吧',
+      sitesCount: function (n) { return n + ' 个学习网站'; },
+      editIcon: '修改图标', delSubjectHint: '删除科目（左键或右键）',
+      confirmDelSubject: function (n) { return '确定删除科目「' + n + '」及其中的全部网站吗？'; },
+      removedSubject: function (n) { return '已删除科目：' + n; },
+      iconUpdated: '图标已更新',
+      needSubject: '请输入科目名称', dupSubject: '这个科目已经存在啦',
+      addedSubject: function (n) { return '已添加科目：' + n; },
+      setupDone: '设置完成，以后不会再问啦 🎉',
+      noSitesA: '还没有收藏网站', noSitesB: '，在上方添加第一个吧', noSitesC: '，点击「管理网站」开始添加',
+      copy: '复制', edit: '编辑', del: '删除',
+      confirmDelSite: function (n) { return '确定删除「' + n + '」吗？'; },
+      siteDeleted: '已删除网站', needUrl: '请填写网址',
+      siteSaved: '网站已保存 ✅', siteEdited: '网站已修改 ✅',
+      copied: '链接已复制', copyFail: '复制失败，请手动选择链接',
+      remove: '移除',
+      pickSubjectIcon: function (n) { return '修改「' + n + '」的图标'; },
+      siteIconTitle: '网站图标',
+      chooseImage: '请选择图片文件', imageTooBig: '图片压缩后仍过大，请换一张',
+      imageReady: '图片已就绪，点「保存图标」生效',
+      imageReadFail: '图片读取失败', fileReadFail: '文件读取失败',
+      storageFail: '浏览器存储空间不足或不可用，请换一张更小的图片',
+      memoTitle: '📝 备忘录', memoDesc: '记录、任务、借款和待还都记在这里。',
+      addMemo: '＋ 添加', manage: '⚙️ 管理', doneManage: '✅ 完成管理',
+      addMemoTitle: '添加备忘录', editMemoTitle: '修改备忘录',
+      dateLabel: '日期 *', nameLend: '借款人姓名 *', nameOwe: '出借人姓名 *',
+      required: '必填', grade: '年级（可选）', gradePh: '例如：Year 12 / 大一',
+      content: '内容 *', contentPh: '写下要记录或提醒自己的内容',
+      save: '保存', cancel: '取消',
+      noMemos: '还没有备忘录，点击上方「＋ 添加」开始记录',
+      typeRecord: '记录', typeTask: '任务', typeLend: '借款', typeOwe: '待还',
+      dateRecord: '记录日期', dateTask: '任务日期', dateLend: '借出日期', dateOwe: '借入日期',
+      contentRecord: '内容 *', contentTask: '任务内容 *', contentLoan: '借款内容 *',
+      prefixLend: '借给：', prefixOwe: '向谁借：', gradePrefix: '🎓 年级：',
+      stateDone: '✅ 已完成', stateReturned: '✅ 已还', stateOpen: '⬜ 未完成', stateUnreturned: '⬜ 未还',
+      markTask: '标记完成 / 取消完成', markLoan: '标记已还 / 取消已还',
+      markedDone: '已标记完成 ✅', markedReturned: '已标记已还 ✅', unmarked: '已取消标记',
+      overdue: function (n) { return '已逾期 ' + n + ' 天'; },
+      confirmDelMemo: function (n) { return '确定删除这条「' + n + '」备忘录吗？'; },
+      memoDeleted: '已删除备忘录', memoSaved: '备忘录已添加 ✅', memoEdited: '备忘录已修改 ✅',
+      needDate: '请选择日期', needContent: '请填写内容', needName: '请填写姓名（必填）',
+      confirmTitle: '确认删除', iconModalTitle: '选择图标',
+      iconHint: '选一个系统图标，或上传自己的图片（自动压缩后保存在本地）',
+      uploadImage: '📷 上传图片', resetDefault: '恢复默认', saveIcon: '保存图标',
+      bgButton: '🖼️ 背景', bgModalTitle: '桌面背景',
+      bgHint: '上传一张图片作为桌面背景，图片会自动压缩后保存在本地，不会随主题切换而改变。',
+      bgPreviewEmpty: '还没有设置背景图片', bgUpload: '📷 上传背景图片',
+      bgClear: '清除背景', bgClose: '关闭',
+      bgSet: '桌面背景已设置 ✅', bgCleared: '桌面背景已清除',
+      bgTooBig: '图片压缩后仍过大，请换一张', bgReadFail: '图片读取失败',
+      dataButton: '💾 数据', dataModalTitle: '数据备份与恢复',
+      dataHint: '导出会把全部科目、网站、备忘录、图标、背景和设置保存到一个文件；在另一台设备选中该文件导入即可恢复，避免数据丢失。',
+      dataExportTitle: '📤 导出备份', dataExportDesc: '下载一个备份文件，请妥善保存到网盘或U盘。',
+      dataExportBtn: '下载备份文件',
+      dataImportTitle: '📥 导入备份', dataImportDesc: '从备份文件恢复数据。注意：导入会覆盖当前设备上的全部数据。',
+      dataImportBtn: '选择备份文件', dataClose: '关闭', dataSelectedFile: '已选择：',
+      dataExportDone: '备份文件已下载 ✅', dataImportConfirm: '确定要用备份文件覆盖当前全部数据吗？此操作不可撤销。',
+      dataImportOk: '确认导入', dataImportDone: '数据导入成功，正在重新加载…',
+      dataBadFile: '备份文件格式无效，请选择本应用导出的 JSON 文件',
+      dataReadFail: '文件读取失败', dataNoData: '备份文件中没有可导入的数据',
+      theme: '主题', langLabel: 'English'
+    },
+    en: {
+      appTitle: 'Study Desk',
+      welcome: 'Welcome to Study Desk',
+      welcomeDesc: 'First time here — tell us which subjects you study this term. You won\'t be asked again.',
+      subjectName: 'Subject name',
+      subjectPh: 'e.g. Mathematics, Physics, Economics',
+      subjectHint: 'Press Enter to add, or separate multiple subjects with commas',
+      finishSetup: 'Finish setup and start →',
+      myDesk: 'My Study Desk 📚',
+      homeDesc: 'Tap a subject to manage its study websites and materials.',
+      newSubjectPh: 'New subject name, e.g. Statistics',
+      add: 'Add', done: 'Done',
+      editSubjects: '✏️ Edit subjects (add / delete / change icon)',
+      exitEdit: 'Exit edit mode',
+      notebook: '📝 Notebook',
+      back: '← Back',
+      changeIcon: '🖼️ Change subject icon',
+      detailDesc: 'Bookmark useful study websites and materials.',
+      manageSites: '⚙️ Manage websites', doneManageSites: '✅ Done managing',
+      addSite: 'Add a website', editSite: 'Edit website',
+      name: 'Name', namePh: 'e.g. Khan Academy',
+      url: 'URL', note: 'Note (optional)', notePh: 'e.g. Great calculus course',
+      iconField: 'Icon (optional, pick a system icon or upload an image)',
+      pickIcon: 'Choose / upload icon', clear: 'Clear',
+      saveSite: 'Save website', saveChanges: 'Save changes', finishManage: 'Done',
+      noSubjects: 'No subjects yet. Use the button below to add one.',
+      sitesCount: function (n) { return n + (n === 1 ? ' website' : ' websites'); },
+      editIcon: 'Change icon', delSubjectHint: 'Delete subject (left or right click)',
+      confirmDelSubject: function (n) { return 'Delete subject "' + n + '" and all its websites?'; },
+      removedSubject: function (n) { return 'Deleted subject: ' + n; },
+      iconUpdated: 'Icon updated',
+      needSubject: 'Please enter a subject name', dupSubject: 'This subject already exists',
+      addedSubject: function (n) { return 'Added subject: ' + n; },
+      setupDone: 'Setup complete. You won\'t be asked again 🎉',
+      noSitesA: 'No websites saved yet', noSitesB: ', add the first one above', noSitesC: ', click "Manage websites" to start',
+      copy: 'Copy', edit: 'Edit', del: 'Delete',
+      confirmDelSite: function (n) { return 'Delete "' + n + '"?'; },
+      siteDeleted: 'Website deleted', needUrl: 'Please enter a URL',
+      siteSaved: 'Website saved ✅', siteEdited: 'Website updated ✅',
+      copied: 'Link copied', copyFail: 'Copy failed, please select the link manually',
+      remove: 'Remove',
+      pickSubjectIcon: function (n) { return 'Change icon for "' + n + '"'; },
+      siteIconTitle: 'Website icon',
+      chooseImage: 'Please choose an image file', imageTooBig: 'Image still too large after compression, please try another',
+      imageReady: 'Image ready. Click "Save icon" to apply',
+      imageReadFail: 'Failed to read image', fileReadFail: 'Failed to read file',
+      storageFail: 'Storage full or unavailable, please use a smaller image',
+      memoTitle: '📝 Notebook', memoDesc: 'Records, tasks, loans and debts all live here.',
+      addMemo: '＋ Add', manage: '⚙️ Manage', doneManage: '✅ Done',
+      addMemoTitle: 'Add note', editMemoTitle: 'Edit note',
+      dateLabel: 'Date *', nameLend: 'Borrower name *', nameOwe: 'Lender name *',
+      required: 'Required', grade: 'Year / Grade (optional)', gradePh: 'e.g. Year 12 / Freshman',
+      content: 'Content *', contentPh: 'Write down what you want to record or be reminded of',
+      save: 'Save', cancel: 'Cancel',
+      noMemos: 'No notes yet. Click "＋ Add" above to start.',
+      typeRecord: 'Record', typeTask: 'Task', typeLend: 'Lent', typeOwe: 'To repay',
+      dateRecord: 'Record date', dateTask: 'Task date', dateLend: 'Lent on', dateOwe: 'Borrowed on',
+      contentRecord: 'Content *', contentTask: 'Task content *', contentLoan: 'Loan details *',
+      prefixLend: 'Lent to: ', prefixOwe: 'Borrowed from: ', gradePrefix: '🎓 Year: ',
+      stateDone: '✅ Done', stateReturned: '✅ Returned', stateOpen: '⬜ Not done', stateUnreturned: '⬜ Not returned',
+      markTask: 'Toggle done / not done', markLoan: 'Toggle returned / not returned',
+      markedDone: 'Marked as done ✅', markedReturned: 'Marked as returned ✅', unmarked: 'Mark removed',
+      overdue: function (n) { return n + (n === 1 ? ' day overdue' : ' days overdue'); },
+      confirmDelMemo: function (n) { return 'Delete this "' + n + '" note?'; },
+      memoDeleted: 'Note deleted', memoSaved: 'Note added ✅', memoEdited: 'Note updated ✅',
+      needDate: 'Please choose a date', needContent: 'Please enter some content', needName: 'Please enter the name (required)',
+      confirmTitle: 'Confirm deletion', iconModalTitle: 'Choose an icon',
+      iconHint: 'Pick a system icon, or upload your own image (compressed and stored locally)',
+      uploadImage: '📷 Upload image', resetDefault: 'Reset to default', saveIcon: 'Save icon',
+      bgButton: '🖼️ Background', bgModalTitle: 'Desktop background',
+      bgHint: 'Upload an image as your desktop background. It is compressed and stored locally, and stays the same across theme switches.',
+      bgPreviewEmpty: 'No background image set yet', bgUpload: '📷 Upload background',
+      bgClear: 'Clear background', bgClose: 'Close',
+      bgSet: 'Desktop background set ✅', bgCleared: 'Desktop background cleared',
+      bgTooBig: 'Image still too large after compression, please try another', bgReadFail: 'Failed to read image',
+      dataButton: '💾 Data', dataModalTitle: 'Backup & restore',
+      dataHint: 'Export saves all subjects, websites, notes, icons, background and settings into one file. Select that file on another device to import and restore your data — so nothing is lost.',
+      dataExportTitle: '📤 Export backup', dataExportDesc: 'Download a backup file and keep it somewhere safe, like cloud storage or a USB drive.',
+      dataExportBtn: 'Download backup file',
+      dataImportTitle: '📥 Import backup', dataImportDesc: 'Restore data from a backup file. Note: importing will overwrite all data on this device.',
+      dataImportBtn: 'Choose backup file', dataClose: 'Close', dataSelectedFile: 'Selected: ',
+      dataExportDone: 'Backup file downloaded ✅', dataImportConfirm: 'Overwrite all current data with this backup? This cannot be undone.',
+      dataImportOk: 'Import now', dataImportDone: 'Data imported, reloading…',
+      dataBadFile: 'Invalid backup file. Please choose a JSON file exported by this app',
+      dataReadFail: 'Failed to read file', dataNoData: 'No importable data found in the backup file',
+      theme: 'Theme', langLabel: '中文'
+    }
+  };
+
+  var lang = read(KEY_LANG, 'zh');
+  if (lang !== 'en') lang = 'zh';
+  var theme = read(KEY_THEME, 'light');
+  if (theme !== 'dark') theme = 'light';
+
+  function t(key, args) {
+    var s = I18N[lang][key];
+    if (typeof s === 'function') return s.apply(null, args || []);
+    return s === undefined ? key : s;
+  }
+
+  function read(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch (e) { return fallback; }
+  }
+  function write(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); }
+    catch (e) { toast(t('storageFail')); }
+  }
+
+  var subjects  = read(KEY_SUBJECTS, null);   // null = 首次使用
+  var linkMap   = read(KEY_LINKS, {}) || {};
+  var iconMap   = read(KEY_ICONS, {}) || {};
+  var memos     = read(KEY_MEMOS, []) || [];
+  var bgImage   = read(KEY_BG, '') || '';
+
+  var editMode = false;
+  var manageMode = false;
+  var currentSubject = null;
+  var pendingSubjects = [];
+  var editingLinkIndex = null;
+  var draftLinkIcon = '';
+  var memoManageMode = false;
+  var editingMemoId = null;
+  var draftMemoType = 'record';
+
+  var MEMO_TYPES = [
+    { key: 'record', labelKey: 'typeRecord', icon: '📌', dateKey: 'dateRecord', contentKey: 'contentRecord' },
+    { key: 'task',   labelKey: 'typeTask',   icon: '✅', dateKey: 'dateTask',   contentKey: 'contentTask' },
+    { key: 'lend',   labelKey: 'typeLend',   icon: '💸', dateKey: 'dateLend',   contentKey: 'contentLoan' },
+    { key: 'owe',    labelKey: 'typeOwe',    icon: '🧾', dateKey: 'dateOwe',    contentKey: 'contentLoan' }
+  ];
+  function memoType(key) {
+    for (var i = 0; i < MEMO_TYPES.length; i++) {
+      var o = MEMO_TYPES[i];
+      if (o.key === key) {
+        return { key: o.key, icon: o.icon, label: t(o.labelKey), dateLabel: t(o.dateKey), contentLabel: t(o.contentKey) };
+      }
+    }
+    var f = MEMO_TYPES[0];
+    return { key: f.key, icon: f.icon, label: t(f.labelKey), dateLabel: t(f.dateKey), contentLabel: t(f.contentKey) };
+  }
+
+  // ---------- DOM / 工具 ----------
+  var $ = function (id) { return document.getElementById(id); };
+  var views = { onboarding: $('onboarding'), home: $('home'), detail: $('detail'), memo: $('memo') };
+  function show(name) {
+    Object.keys(views).forEach(function (k) { views[k].classList.toggle('hidden', k !== name); });
+    window.scrollTo(0, 0);
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    var t2 = $('toast');
+    t2.textContent = msg;
+    t2.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t2.classList.remove('show'); }, 2400);
+  }
+
+  // ---------- 主题 / 语言 ----------
+  function updateThemeBtn() {
+    $('themeBtn').textContent = (theme === 'dark' ? '☀️ ' : '🌙 ') + t('theme');
+  }
+  function updateLangBtn() {
+    $('langBtn').textContent = t('langLabel');
+  }
+  function applyTheme() {
+    document.body.setAttribute('data-theme', theme);
+    updateThemeBtn();
+  }
+  function applyBackground() {
+    if (bgImage) {
+      document.body.style.setProperty('--bg-image', 'url("' + bgImage + '")');
+      document.body.classList.add('custom-bg');
+    } else {
+      document.body.style.removeProperty('--bg-image');
+      document.body.classList.remove('custom-bg');
+    }
+    paintBgPreview();
+  }
+  function paintBgPreview() {
+    var box = $('bgPreview');
+    if (!box) return;
+    box.innerHTML = '';
+    if (bgImage) {
+      box.classList.add('has-image');
+      box.style.backgroundImage = 'url("' + bgImage + '")';
+      box.textContent = '';
+    } else {
+      box.classList.remove('has-image');
+      box.style.backgroundImage = '';
+      box.textContent = t('bgPreviewEmpty');
+    }
+  }
+  function applyI18n() {
+    document.title = t('appTitle');
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
+    nodes = document.querySelectorAll('[data-i18n-ph]');
+    for (var j = 0; j < nodes.length; j++) nodes[j].placeholder = t(nodes[j].getAttribute('data-i18n-ph'));
+    updateThemeBtn();
+    updateLangBtn();
+  }
+  function refreshDynamicText() {
+    updateEditBtn();
+    updateManageBtn();
+    updateMemoManageBtn();
+    renderPending();
+    renderHome();
+    if (currentSubject) renderLinks();
+    refreshLinkFormLabels();
+    buildMemoTabs();
+    updateMemoForm();
+    renderMemos();
+    updateMemoCount();
+    paintBgPreview();
+  }
+  $('themeBtn').addEventListener('click', function () {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    write(KEY_THEME, theme);
+    applyTheme();
+  });
+  $('langBtn').addEventListener('click', function () {
+    lang = lang === 'zh' ? 'en' : 'zh';
+    write(KEY_LANG, lang);
+    applyI18n();
+    refreshDynamicText();
+    toast(lang === 'zh' ? '已切换为中文' : 'Switched to English');
+  });
+
+  // ---------- 桌面背景 ----------
+  function closeBgModal() { $('bgMask').classList.add('hidden'); }
+  $('bgBtn').addEventListener('click', function () {
+    paintBgPreview();
+    $('bgMask').classList.remove('hidden');
+  });
+  $('bgClose').addEventListener('click', closeBgModal);
+  $('bgMask').addEventListener('click', function (e) { if (e.target === $('bgMask')) closeBgModal(); });
+  $('bgClearBtn').addEventListener('click', function () {
+    bgImage = '';
+    write(KEY_BG, bgImage);
+    applyBackground();
+    toast(t('bgCleared'));
+  });
+  $('bgUpload').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { toast(t('chooseImage')); return; }
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var maxSide = 1600;
+        var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        var w = Math.max(1, Math.round(img.width * scale));
+        var h = Math.max(1, Math.round(img.height * scale));
+        var canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        var data = canvas.toDataURL('image/jpeg', 0.82);
+        if (data.length > 4000000) { toast(t('bgTooBig')); return; }
+        bgImage = data;
+        write(KEY_BG, bgImage);
+        applyBackground();
+        toast(t('bgSet'));
+      };
+      img.onerror = function () { toast(t('bgReadFail')); };
+      img.src = ev.target.result;
+    };
+    reader.onerror = function () { toast(t('fileReadFail')); };
+    reader.readAsDataURL(file);
+  });
+
+  // ---------- 数据备份与恢复 ----------
+  var DATA_KEYS = [KEY_SUBJECTS, KEY_LINKS, KEY_ICONS, KEY_MEMOS, KEY_THEME, KEY_LANG, KEY_BG];
+  var pendingImport = null;
+  function closeDataModal() { $('dataMask').classList.add('hidden'); }
+  $('dataBtn').addEventListener('click', function () {
+    $('dataImportName').textContent = '';
+    $('dataImportFile').value = '';
+    $('dataMask').classList.remove('hidden');
+  });
+  $('dataClose').addEventListener('click', closeDataModal);
+  $('dataMask').addEventListener('click', function (e) { if (e.target === $('dataMask')) closeDataModal(); });
+  $('dataExportBtn').addEventListener('click', function () {
+    var payload = {
+      __app: 'studyDesk',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      data: {}
+    };
+    DATA_KEYS.forEach(function (key) {
+      var raw = localStorage.getItem(key);
+      if (raw !== null) payload.data[key] = raw;
+    });
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    var d = new Date();
+    var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+    a.href = url;
+    a.download = 'study-desk-backup-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast(t('dataExportDone'));
+  });
+  $('dataImportFile').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    $('dataImportName').textContent = t('dataSelectedFile') + file.name;
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var parsed;
+      try { parsed = JSON.parse(ev.target.result); }
+      catch (err) { toast(t('dataBadFile')); return; }
+      if (!parsed || parsed.__app !== 'studyDesk' || !parsed.data || typeof parsed.data !== 'object') {
+        toast(t('dataBadFile')); return;
+      }
+      var found = 0;
+      var snapshot = {};
+      DATA_KEYS.forEach(function (key) {
+        if (Object.prototype.hasOwnProperty.call(parsed.data, key)) {
+          snapshot[key] = parsed.data[key];
+          found++;
+        }
+      });
+      if (!found) { toast(t('dataNoData')); return; }
+      pendingImport = snapshot;
+      closeDataModal();
+      askConfirm(t('dataImportConfirm'), function () {
+        try {
+          Object.keys(pendingImport).forEach(function (key) {
+            localStorage.setItem(key, pendingImport[key]);
+          });
+        } catch (err) { toast(t('storageFail')); pendingImport = null; return; }
+        pendingImport = null;
+        toast(t('dataImportDone'));
+        setTimeout(function () { window.location.reload(); }, 600);
+      }, t('dataImportOk'));
+    };
+    reader.onerror = function () { toast(t('dataReadFail')); };
+    reader.readAsText(file);
+  });
+
+  var EMOJIS = ['📘','📗','📕','📙','📒','📓','📚','📖',
+                '🧪','⚗️','🔬','🔭','🧬','📐','📏','🧮',
+                '💻','⌨️','🖥️','📊','📈','📉','🧠','💡',
+                '🌍','🌎','🗺️','🏛️','⚖️','💼','🎓','🏫',
+                '🎨','🎵','✏️','📝','⚙️','🚀','🔢','🔗'];
+  function iconFor(name) {
+    var sum = 0;
+    for (var i = 0; i < name.length; i++) sum += name.charCodeAt(i);
+    return EMOJIS[sum % EMOJIS.length];
+  }
+  function subjectIcon(name) { return iconMap[name] || iconFor(name); }
+  function makeIcon(value, cls) {
+    var el;
+    if (value && value.indexOf('data:') === 0) {
+      el = document.createElement('img');
+      el.src = value;
+      el.alt = '';
+    } else {
+      el = document.createElement('span');
+      el.textContent = value || '🔗';
+    }
+    el.className = cls;
+    return el;
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  function normalizeUrl(u) {
+    u = String(u || '').trim();
+    if (!u) return '';
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    return u;
+  }
+
+  // ---------- 页面内确认弹窗（替代 window.confirm） ----------
+  var confirmCallback = null;
+  function askConfirm(text, callback, okLabel) {
+    $('confirmText').textContent = text;
+    $('confirmOk').textContent = okLabel || t('del');
+    confirmCallback = callback;
+    $('confirmMask').classList.remove('hidden');
+  }
+  function closeConfirm() {
+    $('confirmMask').classList.add('hidden');
+    confirmCallback = null;
+  }
+  $('confirmCancel').addEventListener('click', closeConfirm);
+  $('confirmMask').addEventListener('click', function (e) { if (e.target === $('confirmMask')) closeConfirm(); });
+  $('confirmOk').addEventListener('click', function () {
+    var cb = confirmCallback;
+    closeConfirm();
+    if (cb) cb();
+  });
+
+  // ---------- 图标选择弹窗 ----------
+  var iconCallback = null;
+  var iconSelected = '';
+  function paintIconPreview() {
+    var box = $('iconPreview');
+    box.innerHTML = '';
+    box.appendChild(makeIcon(iconSelected || '❓', ''));
+  }
+  function markSelectedEmoji() {
+    Array.prototype.forEach.call($('emojiGrid').children, function (b) {
+      b.classList.toggle('selected', b.getAttribute('data-icon') === iconSelected);
+    });
+  }
+  function openIconPicker(title, current, callback) {
+    $('iconModalTitle').textContent = title;
+    iconSelected = current || '';
+    iconCallback = callback;
+    paintIconPreview();
+    markSelectedEmoji();
+    $('iconMask').classList.remove('hidden');
+  }
+  function closeIconPicker() {
+    $('iconMask').classList.add('hidden');
+    iconCallback = null;
+  }
+  EMOJIS.forEach(function (emo) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = emo;
+    b.setAttribute('data-icon', emo);
+    b.addEventListener('click', function () {
+      iconSelected = emo;
+      paintIconPreview();
+      markSelectedEmoji();
+    });
+    $('emojiGrid').appendChild(b);
+  });
+  $('iconCancel').addEventListener('click', closeIconPicker);
+  $('iconMask').addEventListener('click', function (e) { if (e.target === $('iconMask')) closeIconPicker(); });
+  $('iconResetBtn').addEventListener('click', function () {
+    iconSelected = '';
+    paintIconPreview();
+    markSelectedEmoji();
+  });
+  $('iconSave').addEventListener('click', function () {
+    var value = iconSelected;
+    var cb = iconCallback;
+    closeIconPicker();
+    if (cb) cb(value);
+  });
+  $('iconUpload').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { toast(t('chooseImage')); return; }
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var size = 128;
+        var canvas = document.createElement('canvas');
+        canvas.width = canvas.height = size;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        var side = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+        var data = canvas.toDataURL('image/jpeg', 0.82);
+        if (data.length > 900000) { toast(t('imageTooBig')); return; }
+        iconSelected = data;
+        paintIconPreview();
+        markSelectedEmoji();
+        toast(t('imageReady'));
+      };
+      img.onerror = function () { toast(t('imageReadFail')); };
+      img.src = ev.target.result;
+    };
+    reader.onerror = function () { toast(t('fileReadFail')); };
+    reader.readAsDataURL(file);
+  });
+
+  // ---------- 首次引导 ----------
+  function parseSubjects(raw) {
+    return String(raw).split(/[,，、;；\n]+/).map(function (s) { return s.trim(); })
+      .filter(function (s) { return s.length > 0 && s.length <= 40; });
+  }
+  function addPending() {
+    parseSubjects($('subjectInput').value).forEach(function (s) {
+      if (pendingSubjects.indexOf(s) === -1) pendingSubjects.push(s);
+    });
+    $('subjectInput').value = '';
+    renderPending();
+  }
+  function renderPending() {
+    var box = $('pendingChips');
+    box.innerHTML = '';
+    pendingSubjects.forEach(function (name, i) {
+      var chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.innerHTML = escapeHtml(name) + ' <span class="x" title="' + t('remove') + '">×</span>';
+      chip.querySelector('.x').addEventListener('click', function () {
+        pendingSubjects.splice(i, 1);
+        renderPending();
+      });
+      box.appendChild(chip);
+    });
+  }
+  $('subjectInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); addPending(); }
+  });
+  $('subjectInput').addEventListener('blur', addPending);
+  $('finishSetup').addEventListener('click', function () {
+    addPending();
+    if (pendingSubjects.length === 0) { toast(t('needSubject')); return; }
+    subjects = pendingSubjects.slice();
+    write(KEY_SUBJECTS, subjects);
+    renderHome();
+    show('home');
+    toast(t('setupDone'));
+  });
+
+  // ---------- 主页 ----------
+  function updateEditBtn() {
+    $('editBtn').textContent = editMode ? t('exitEdit') : t('editSubjects');
+    $('editBtn').className = editMode ? 'btn btn-danger' : 'btn btn-ghost';
+  }
+  function renderHome() {
+    var grid = $('subjectGrid');
+    grid.innerHTML = '';
+    if (!subjects || subjects.length === 0) {
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1;"><div class="e-icon">📭</div>' + t('noSubjects') + '</div>';
+      return;
+    }
+    subjects.forEach(function (name) {
+      var card = document.createElement('div');
+      card.className = 'subject-card';
+      card.setAttribute('role', 'button');
+      card.tabIndex = 0;
+      card.appendChild(makeIcon(subjectIcon(name), 'subject-icon'));
+
+      var nameEl = document.createElement('span');
+      nameEl.className = 'name';
+      nameEl.textContent = name;
+      card.appendChild(nameEl);
+
+      var count = document.createElement('span');
+      count.className = 'count';
+      count.textContent = t('sitesCount', [(linkMap[name] || []).length]);
+      card.appendChild(count);
+
+      function enter() { if (!editMode) openSubject(name); }
+      card.addEventListener('click', enter);
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enter(); }
+      });
+
+      if (editMode) {
+        var iconBtn = document.createElement('button');
+        iconBtn.type = 'button';
+        iconBtn.className = 'mini icon-edit';
+        iconBtn.title = t('editIcon');
+        iconBtn.textContent = '🖼️';
+        iconBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          openIconPicker(t('pickSubjectIcon', [name]), subjectIcon(name), function (value) {
+            if (value) iconMap[name] = value; else delete iconMap[name];
+            write(KEY_ICONS, iconMap);
+            renderHome();
+            toast(t('iconUpdated'));
+          });
+        });
+        card.appendChild(iconBtn);
+
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'mini del';
+        del.title = t('delSubjectHint');
+        del.textContent = '×';
+        function deleteSubject(e) {
+          if (e) { e.preventDefault(); e.stopPropagation(); }
+          askConfirm(t('confirmDelSubject', [name]), function () {
+            subjects = subjects.filter(function (s) { return s !== name; });
+            delete linkMap[name];
+            delete iconMap[name];
+            write(KEY_SUBJECTS, subjects);
+            write(KEY_LINKS, linkMap);
+            write(KEY_ICONS, iconMap);
+            renderHome();
+            toast(t('removedSubject', [name]));
+          });
+        }
+        del.addEventListener('click', deleteSubject);
+        del.addEventListener('contextmenu', deleteSubject);
+        card.addEventListener('contextmenu', deleteSubject);
+        card.appendChild(del);
+      }
+      grid.appendChild(card);
+    });
+  }
+  function setEditMode(on) {
+    editMode = on;
+    $('addRow').classList.toggle('hidden', !on);
+    updateEditBtn();
+    if (on) $('newSubjectInput').focus();
+    renderHome();
+  }
+  $('editBtn').addEventListener('click', function () { setEditMode(!editMode); });
+  $('doneEditBtn').addEventListener('click', function () { setEditMode(false); });
+  function addSubject() {
+    var name = $('newSubjectInput').value.trim();
+    if (!name) { toast(t('needSubject')); return; }
+    if (subjects.indexOf(name) !== -1) { toast(t('dupSubject')); return; }
+    subjects.push(name);
+    write(KEY_SUBJECTS, subjects);
+    $('newSubjectInput').value = '';
+    renderHome();
+    toast(t('addedSubject', [name]));
+  }
+  $('addSubjectBtn').addEventListener('click', addSubject);
+  $('newSubjectInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); addSubject(); }
+  });
+
+  // ---------- 详情页 ----------
+  function updateManageBtn() {
+    $('manageBtn').textContent = manageMode ? t('doneManageSites') : t('manageSites');
+  }
+  function openSubject(name) {
+    currentSubject = name;
+    manageMode = false;
+    editingLinkIndex = null;
+    draftLinkIcon = '';
+    $('managePanel').classList.add('hidden');
+    updateManageBtn();
+    var title = $('detailTitle');
+    title.innerHTML = '';
+    title.appendChild(makeIcon(subjectIcon(name), 'detail-icon'));
+    title.appendChild(document.createTextNode(name));
+    renderLinks();
+    show('detail');
+  }
+  $('backBtn').addEventListener('click', function () {
+    currentSubject = null;
+    setEditMode(false);
+    renderHome();
+    show('home');
+  });
+  $('subjectIconBtn').addEventListener('click', function () {
+    if (!currentSubject) return;
+    var name = currentSubject;
+    openIconPicker(t('pickSubjectIcon', [name]), subjectIcon(name), function (value) {
+      if (value) iconMap[name] = value; else delete iconMap[name];
+      write(KEY_ICONS, iconMap);
+      openSubject(name);
+      toast(t('iconUpdated'));
+    });
+  });
+  $('manageBtn').addEventListener('click', function () {
+    manageMode = !manageMode;
+    $('managePanel').classList.toggle('hidden', !manageMode);
+    updateManageBtn();
+    if (!manageMode) resetLinkForm();
+    if (manageMode) $('linkTitle').focus();
+    renderLinks();
+  });
+  $('cancelManageBtn').addEventListener('click', function () {
+    manageMode = false;
+    $('managePanel').classList.add('hidden');
+    updateManageBtn();
+    resetLinkForm();
+    renderLinks();
+  });
+
+  function getLinks() {
+    if (!linkMap[currentSubject]) linkMap[currentSubject] = [];
+    return linkMap[currentSubject];
+  }
+  function saveLinks() { write(KEY_LINKS, linkMap); }
+
+  function paintLinkIconPreview() {
+    var box = $('linkIconPreview');
+    box.innerHTML = '';
+    box.appendChild(makeIcon(draftLinkIcon || '🔗', ''));
+  }
+  function refreshLinkFormLabels() {
+    $('managePanelTitle').textContent = editingLinkIndex !== null ? t('editSite') : t('addSite');
+    $('saveLinkBtn').textContent = editingLinkIndex !== null ? t('saveChanges') : t('saveSite');
+  }
+  function resetLinkForm() {
+    editingLinkIndex = null;
+    draftLinkIcon = '';
+    $('linkTitle').value = '';
+    $('linkUrl').value = '';
+    $('linkNote').value = '';
+    refreshLinkFormLabels();
+    paintLinkIconPreview();
+  }
+  $('pickLinkIconBtn').addEventListener('click', function () {
+    openIconPicker(t('siteIconTitle'), draftLinkIcon, function (value) {
+      draftLinkIcon = value;
+      paintLinkIconPreview();
+    });
+  });
+  $('clearLinkIconBtn').addEventListener('click', function () {
+    draftLinkIcon = '';
+    paintLinkIconPreview();
+  });
+
+  function renderLinks() {
+    var list = $('linkList');
+    list.innerHTML = '';
+    var links = getLinks();
+    if (links.length === 0) {
+      list.innerHTML = '<div class="empty"><div class="e-icon">🔗</div>' + t('noSitesA') +
+        (manageMode ? t('noSitesB') : t('noSitesC')) + '</div>';
+      return;
+    }
+    links.forEach(function (item, i) {
+      var row = document.createElement('div');
+      row.className = 'link-item';
+
+      var main = document.createElement('div');
+      main.className = 'link-main';
+      var head = document.createElement('div');
+      head.className = 'link-head';
+      head.appendChild(makeIcon(item.icon || '🔗', 'link-icon'));
+      var a = document.createElement('a');
+      a.className = 'link-title';
+      a.textContent = (item.title || item.url);
+      a.href = normalizeUrl(item.url);
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      head.appendChild(a);
+      main.appendChild(head);
+
+      var url = document.createElement('div');
+      url.className = 'link-url';
+      url.textContent = item.url;
+      main.appendChild(url);
+
+      if (item.note) {
+        var note = document.createElement('div');
+        note.className = 'link-note';
+        note.textContent = '📝 ' + item.note;
+        main.appendChild(note);
+      }
+      row.appendChild(main);
+
+      var actions = document.createElement('div');
+      actions.className = 'link-actions';
+
+      var copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'btn btn-ghost btn-sm';
+      copyBtn.textContent = t('copy');
+      copyBtn.addEventListener('click', function () { copyText(item.url); });
+      actions.appendChild(copyBtn);
+
+      if (manageMode) {
+        var editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn btn-ghost btn-sm';
+        editBtn.textContent = t('edit');
+        editBtn.addEventListener('click', function () {
+          editingLinkIndex = i;
+          draftLinkIcon = item.icon || '';
+          $('linkTitle').value = item.title || '';
+          $('linkUrl').value = item.url || '';
+          $('linkNote').value = item.note || '';
+          refreshLinkFormLabels();
+          paintLinkIconPreview();
+          $('managePanel').classList.remove('hidden');
+          $('linkTitle').focus();
+          $('managePanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        actions.appendChild(editBtn);
+
+        var delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-danger btn-sm';
+        delBtn.textContent = t('del');
+        function deleteLink(e) {
+          if (e) { e.preventDefault(); e.stopPropagation(); }
+          askConfirm(t('confirmDelSite', [item.title || item.url]), function () {
+            var arr = getLinks();
+            var idx = arr.indexOf(item);
+            if (idx !== -1) arr.splice(idx, 1);
+            if (editingLinkIndex === i) resetLinkForm();
+            saveLinks();
+            renderLinks();
+            toast(t('siteDeleted'));
+          });
+        }
+        delBtn.addEventListener('click', deleteLink);
+        delBtn.addEventListener('contextmenu', deleteLink);
+        actions.appendChild(delBtn);
+      }
+      row.appendChild(actions);
+      list.appendChild(row);
+    });
+  }
+
+  $('saveLinkBtn').addEventListener('click', function () {
+    var title = $('linkTitle').value.trim();
+    var url = $('linkUrl').value.trim();
+    var note = $('linkNote').value.trim();
+    if (!url) { toast(t('needUrl')); return; }
+    var payload = { title: title || url, url: normalizeUrl(url), note: note, icon: draftLinkIcon };
+    var links = getLinks();
+    var wasEdit = editingLinkIndex !== null;
+    if (wasEdit && links[editingLinkIndex]) links[editingLinkIndex] = payload;
+    else links.push(payload);
+    saveLinks();
+    resetLinkForm();
+    renderLinks();
+    toast(t(wasEdit ? 'siteEdited' : 'siteSaved'));
+  });
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(t('copied')); })
+        .catch(function () { fallbackCopy(text); });
+    } else { fallbackCopy(text); }
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    toast(ok ? t('copied') : t('copyFail'));
+  }
+
+  // ---------- 备忘录 ----------
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function overdueDays(item) {
+    if (item.type !== 'lend' && item.type !== 'owe') return 0;
+    if (item.done || !item.date) return 0;
+    var due = new Date(item.date + 'T00:00:00');
+    var today = new Date(todayStr() + 'T00:00:00');
+    var diff = Math.round((today - due) / 86400000);
+    return diff > 0 ? diff : 0;
+  }
+  function updateMemoCount() {
+    $('memoBtn').textContent = t('notebook') + (memos.length ? ' (' + memos.length + ')' : '');
+  }
+  function buildMemoTabs() {
+    var box = $('memoTypeTabs');
+    box.innerHTML = '';
+    MEMO_TYPES.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = o.icon + ' ' + t(o.labelKey);
+      b.setAttribute('data-type', o.key);
+      b.addEventListener('click', function () {
+        draftMemoType = o.key;
+        if (!editingMemoId) resetMemoForm();
+        updateMemoForm();
+        markMemoTabs();
+        $('memoPanel').classList.remove('hidden');
+        $('memoContent').focus();
+      });
+      box.appendChild(b);
+    });
+    markMemoTabs();
+  }
+  function markMemoTabs() {
+    Array.prototype.forEach.call($('memoTypeTabs').children, function (b) {
+      b.classList.toggle('selected', b.getAttribute('data-type') === draftMemoType);
+    });
+  }
+  function updateMemoForm() {
+    var info = memoType(draftMemoType);
+    var isLoan = draftMemoType === 'lend' || draftMemoType === 'owe';
+    $('memoDateLabel').textContent = info.dateLabel + ' *';
+    $('memoContentLabel').textContent = info.contentLabel;
+    $('memoNameField').classList.toggle('hidden', !isLoan);
+    $('memoGradeField').classList.toggle('hidden', !isLoan);
+    $('memoNameLabel').textContent = t(draftMemoType === 'lend' ? 'nameLend' : 'nameOwe');
+    $('memoPanelTitle').textContent = editingMemoId ? t('editMemoTitle') : t('addMemoTitle');
+    $('saveMemoBtn').textContent = editingMemoId ? t('saveChanges') : t('save');
+  }
+  function resetMemoForm() {
+    editingMemoId = null;
+    $('memoDate').value = todayStr();
+    $('memoName').value = '';
+    $('memoGrade').value = '';
+    $('memoContent').value = '';
+    updateMemoForm();
+  }
+  function updateMemoManageBtn() {
+    $('memoManageBtn').textContent = memoManageMode ? t('doneManage') : t('manage');
+  }
+  function openMemoPage() {
+    memoManageMode = false;
+    updateMemoManageBtn();
+    $('memoPanel').classList.add('hidden');
+    resetMemoForm();
+    renderMemos();
+    show('memo');
+  }
+  function findMemo(id) {
+    for (var i = 0; i < memos.length; i++) if (memos[i].id === id) return memos[i];
+    return null;
+  }
+  function saveMemos() { write(KEY_MEMOS, memos); }
+
+  $('memoBtn').addEventListener('click', openMemoPage);
+  $('memoBackBtn').addEventListener('click', function () {
+    setEditMode(false);
+    renderHome();
+    show('home');
+  });
+  $('memoAddBtn').addEventListener('click', function () {
+    resetMemoForm();
+    markMemoTabs();
+    $('memoPanel').classList.remove('hidden');
+    $('memoContent').focus();
+    $('memoPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  $('cancelMemoBtn').addEventListener('click', function () {
+    $('memoPanel').classList.add('hidden');
+    resetMemoForm();
+  });
+  $('memoManageBtn').addEventListener('click', function () {
+    memoManageMode = !memoManageMode;
+    updateMemoManageBtn();
+    renderMemos();
+  });
+  $('saveMemoBtn').addEventListener('click', function () {
+    var date = $('memoDate').value;
+    var content = $('memoContent').value.trim();
+    var name = $('memoName').value.trim();
+    var grade = $('memoGrade').value.trim();
+    var isLoan = draftMemoType === 'lend' || draftMemoType === 'owe';
+    if (!date) { toast(t('needDate')); return; }
+    if (!content) { toast(t('needContent')); return; }
+    if (isLoan && !name) { toast(t('needName')); return; }
+    var existing = editingMemoId ? findMemo(editingMemoId) : null;
+    var item = existing || { id: 'm' + Date.now() + '-' + Math.random().toString(36).slice(2, 7), done: false, createdAt: Date.now() };
+    item.type = draftMemoType;
+    item.date = date;
+    item.content = content;
+    if (isLoan) { item.name = name; item.grade = grade; }
+    else { delete item.name; delete item.grade; }
+    if (!existing) memos.push(item);
+    saveMemos();
+    var wasEdit = !!existing;
+    resetMemoForm();
+    $('memoPanel').classList.add('hidden');
+    renderMemos();
+    toast(t(wasEdit ? 'memoEdited' : 'memoSaved'));
+  });
+
+  function renderMemos() {
+    var list = $('memoList');
+    list.innerHTML = '';
+    updateMemoCount();
+    if (memos.length === 0) {
+      list.innerHTML = '<div class="empty"><div class="e-icon">📝</div>' + t('noMemos') + '</div>';
+      return;
+    }
+    var sorted = memos.slice().sort(function (a, b) {
+      if (a.date !== b.date) return a.date > b.date ? -1 : 1;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+    sorted.forEach(function (item) {
+      var info = memoType(item.type);
+      var isLoan = item.type === 'lend' || item.type === 'owe';
+      var checkable = item.type !== 'record';
+      var od = overdueDays(item);
+      var row = document.createElement('div');
+      row.className = 'memo-item' + (checkable && item.done ? ' done' : '') + (od > 0 ? ' overdue' : '');
+
+      var top = document.createElement('div');
+      top.className = 'memo-top';
+      var mark = document.createElement(checkable ? 'button' : 'div');
+      mark.className = 'memo-mark' + (checkable ? (item.done ? ' checked' : '') : ' record');
+      if (checkable) {
+        mark.type = 'button';
+        mark.textContent = item.done ? '✓' : '';
+        mark.title = t(item.type === 'task' ? 'markTask' : 'markLoan');
+        mark.addEventListener('click', function () {
+          item.done = !item.done;
+          saveMemos();
+          renderMemos();
+          toast(item.done ? t(item.type === 'task' ? 'markedDone' : 'markedReturned') : t('unmarked'));
+        });
+      } else {
+        mark.textContent = info.icon;
+      }
+      top.appendChild(mark);
+
+      var main = document.createElement('div');
+      main.className = 'memo-main';
+      var title = document.createElement('div');
+      title.className = 'memo-title';
+      var badge = document.createElement('span');
+      badge.className = 'memo-badge ' + item.type;
+      badge.textContent = info.label;
+      title.appendChild(badge);
+      if (isLoan && item.name) {
+        var who = document.createElement('span');
+        who.textContent = t(item.type === 'lend' ? 'prefixLend' : 'prefixOwe') + item.name;
+        title.appendChild(who);
+      }
+      if (od > 0) {
+        var odBadge = document.createElement('span');
+        odBadge.className = 'overdue-badge';
+        odBadge.textContent = '⚠️ ' + t('overdue', [od]);
+        title.appendChild(odBadge);
+      }
+      main.appendChild(title);
+
+      var content = document.createElement('div');
+      content.className = 'memo-content';
+      content.textContent = item.content;
+      main.appendChild(content);
+
+      var meta = document.createElement('div');
+      meta.className = 'memo-meta';
+      var dateSpan = document.createElement('span');
+      dateSpan.textContent = '📅 ' + info.dateLabel + (lang === 'zh' ? '：' : ': ') + item.date;
+      meta.appendChild(dateSpan);
+      if (isLoan && item.grade) {
+        var gradeSpan = document.createElement('span');
+        gradeSpan.textContent = t('gradePrefix') + item.grade;
+        meta.appendChild(gradeSpan);
+      }
+      if (checkable) {
+        var stateSpan = document.createElement('span');
+        stateSpan.textContent = item.done
+          ? t(item.type === 'task' ? 'stateDone' : 'stateReturned')
+          : t(item.type === 'task' ? 'stateOpen' : 'stateUnreturned');
+        meta.appendChild(stateSpan);
+      }
+      main.appendChild(meta);
+
+      if (memoManageMode) {
+        var actions = document.createElement('div');
+        actions.className = 'memo-actions';
+        var edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'btn btn-ghost btn-sm';
+        edit.textContent = t('edit');
+        edit.addEventListener('click', function () {
+          editingMemoId = item.id;
+          draftMemoType = item.type;
+          $('memoDate').value = item.date;
+          $('memoContent').value = item.content;
+          $('memoName').value = item.name || '';
+          $('memoGrade').value = item.grade || '';
+          markMemoTabs();
+          updateMemoForm();
+          $('memoPanel').classList.remove('hidden');
+          $('memoPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        actions.appendChild(edit);
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn btn-danger btn-sm';
+        del.textContent = t('del');
+        function deleteMemo(e) {
+          if (e) { e.preventDefault(); e.stopPropagation(); }
+          askConfirm(t('confirmDelMemo', [info.label]), function () {
+            var idx = memos.indexOf(item);
+            if (idx !== -1) memos.splice(idx, 1);
+            saveMemos();
+            renderMemos();
+            toast(t('memoDeleted'));
+          });
+        }
+        del.addEventListener('click', deleteMemo);
+        del.addEventListener('contextmenu', deleteMemo);
+        actions.appendChild(del);
+        main.appendChild(actions);
+      }
+      top.appendChild(main);
+      row.appendChild(top);
+      list.appendChild(row);
+    });
+  }
+
+  // ---------- 启动 ----------
+  applyTheme();
+  applyBackground();
+  applyI18n();
+  paintLinkIconPreview();
+  buildMemoTabs();
+  updateMemoForm();
+  updateEditBtn();
+  updateManageBtn();
+  updateMemoManageBtn();
+  refreshLinkFormLabels();
+  updateMemoCount();
+  if (subjects === null) {
+    show('onboarding');
+  } else {
+    renderHome();
+    show('home');
+  }
+})();
+</script>
+</body>
+</html>
